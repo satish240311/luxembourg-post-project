@@ -1,0 +1,50 @@
+package lu.post.eval.infra.ip;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import lu.post.gen.v6.httpbin.RequestInspectionApi;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class HTTPBinIpClient {
+
+    private final RequestInspectionApi requestInspectionApi;
+
+    public String getMyIp() {
+        try {
+            log.info("Calling HTTPBin to get IP address");
+
+            // Call the HTTPBin API using the same pattern as mirror example
+            Map<String, Object> response = requestInspectionApi.ipGet().toFuture().join();
+
+            if (response == null) {
+                throw new RuntimeException("Null response from HTTPBin");
+            }
+
+            // Extract the origin field
+            Object origin = response.get("origin");
+            if (origin == null) {
+                throw new RuntimeException("No 'origin' field in HTTPBin response: " + response);
+            }
+
+            // Convert to String (handle case where it might be a list or other type)
+            String ip = origin.toString();
+
+            // Sometimes origin contains multiple IPs (comma-separated)
+            if (ip.contains(",")) {
+                ip = ip.split(",")[0].trim();
+            }
+
+            log.info("Retrieved IP from HTTPBin: {}", ip);
+            return ip;
+
+        } catch (Exception e) {
+            log.error("Failed to get IP from HTTPBin", e);
+            throw new RuntimeException("Failed to retrieve IP address: " + e.getMessage(), e);
+        }
+    }
+}

@@ -1,0 +1,10 @@
+build
+build/**
+dist
+dist/**
+node_modules
+node_modules/**
+.vite
+.vite/**
+coverage
+coverage/**
